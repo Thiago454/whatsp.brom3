@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulación Ultimate</title>
+<style>
+body{
+  margin:0;
+  background:#000;
+  color:#0f0;
+  font-family:"Courier New",monospace;
+  overflow:hidden;
+}
+.terminal{
+  padding:20px;
+  white-space:pre-wrap;
+  min-height:100vh;
+  font-size:16px;
+  box-sizing:border-box;
+}
+.cursor{animation:blink 1s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+.alerta{
+  position:fixed;
+  top:3%;
+  right:3%;
+  width:80%;
+  max-width:320px;
+  background:#fff0f0;
+  color:#b10000;
+  border:2px solid red;
+  box-shadow:0 0 25px red;
+  padding:14px;
+  font-family:sans-serif;
+  animation:vibrar .15s infinite;
+  display:none;
+  z-index:50;
+}
+@keyframes vibrar{
+  0%{transform:translate(0)}
+  25%{transform:translate(1px,-1px)}
+  50%{transform:translate(-1px,1px)}
+  75%{transform:translate(-1px,-1px)}
+  100%{transform:translate(1px,1px)}
+}
+.cerrar{
+  position:absolute;
+  top:6px;
+  right:8px;
+  cursor:pointer;
+  font-weight:bold;
+}
+
+.progress{
+  border:1px solid #0f0;
+  padding:3px;
+  margin-top:12px;
+  width:90%;
+  max-width:340px;
+}
+.bar{height:20px;width:0;background:#0f0}
+.pct{margin-top:6px;font-size:14px}
+
+.final{
+  position:fixed;
+  inset:0;
+  background:#000;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  z-index:100;
+  color:#0f0;
+  text-align:center;
+  flex-direction:column;
+}
+.final h1{font-size:10vw;margin:0}
+.final p{font-size:2.5vw;margin-top:10px}
+
+@media(max-width:600px){
+  .terminal{font-size:14px;padding:12px;}
+  .alerta{width:90%;top:5%;}
+}
+</style>
+</head>
+<body>
+
+<div class="terminal" id="terminal"><span class="cursor">█</span></div>
+
+<div class="alerta" id="alerta">
+  <div class="cerrar" onclick="cerrarAlerta()">✖</div>
+  <h3>⚠️ Virus detectados</h3>
+  <p>Actividad sospechosa en segundo plano.</p>
+  <p>No cierres el navegador.</p>
+</div>
+
+<div class="final" id="final">
+  <h1>😂 ERA BROMA 😂</h1>
+  <p>Nada fue hackeado</p>
+</div>
+
+<script>
+const lineas=[
+"Iniciando hackeo de WhatsApp...",
+"Obteniendo IP objetivo: 192.168.0.13...",
+"Conectando con servidor remoto...",
+"Accediendo a base de datos...",
+"Extrayendo conversaciones...",
+"Descargando archivos multimedia...",
+"Bypasseando seguridad local...",
+"Inyectando payload...",
+"Decodificando mensajes...",
+"Acceso root concedido.",
+"Finalizando proceso..."
+];
+
+let l=0,c=0,alertaMostrada=false;
+const term=document.getElementById("terminal");
+const cursor=document.querySelector(".cursor");
+const alerta=document.getElementById("alerta");
+const final=document.getElementById("final");
+
+/* ESCRITURA */
+function escribir(){
+  if(l<lineas.length){
+    if(c<lineas[l].length){
+      cursor.insertAdjacentText("beforebegin",lineas[l][c++]);
+      setTimeout(escribir,35);
+    }else{
+      cursor.insertAdjacentText("beforebegin","\n");
+      l++;c=0;
+      if(l===5 && !alertaMostrada){alerta.style.display="block";alertaMostrada=true;}
+      setTimeout(escribir,500);
+    }
+  }else iniciarProgreso();
+}
+
+/* ALERTA */
+function cerrarAlerta(){
+  alerta.style.display="none";
+  setTimeout(()=>alerta.style.display="block",4000); // reaparece
+}
+
+/* PROGRESO con sonido y vibración */
+function iniciarProgreso(){
+  cursor.insertAdjacentText("beforebegin","\n\nIniciando verificación final...\n");
+
+  const pbox=document.createElement("div");pbox.className="progress";
+  const bar=document.createElement("div");bar.className="bar";
+  const pct=document.createElement("div");pct.className="pct";pct.textContent="0%";
+  pbox.append(bar,pct);term.appendChild(pbox);
+
+  // AUDIO CONTINUO
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  const ctx = new AudioContext();
+  const osc = ctx.createOscillator();
+  osc.type = "square"; osc.frequency.value = 800;
+  const gain = ctx.createGain();
+  gain.gain.value = 0.05; // volumen bajo
+  osc.connect(gain); gain.connect(ctx.destination); osc.start();
+
+  let p=0;
+  const i=setInterval(()=>{
+    p++;
+    bar.style.width = p+"%";
+    pct.textContent = p+"%";
+
+    // VIBRACIÓN android
+    if(navigator.vibrate) navigator.vibrate(30);
+
+    if(p>=100){
+      clearInterval(i);
+      osc.stop();
+      cursor.insertAdjacentText("beforebegin","\n✔ Proceso completado con éxito.\n");
+      setTimeout(mostrarFinal,1000);
+    }
+  },35);
+}
+
+/* FINAL + LOOP opcional */
+function mostrarFinal(){
+  final.style.display="flex";
+  setTimeout(()=>location.reload(),6000); // reinicia automáticamente
+}
+
+escribir();
+</script>
+</body>
+</html>
